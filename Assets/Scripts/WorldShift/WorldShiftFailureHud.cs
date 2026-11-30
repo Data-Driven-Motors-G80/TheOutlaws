@@ -62,7 +62,7 @@ namespace Outlaws.WorldShift
                 : game.FailureReason == "AIR STRIKE"
                     ? "NIGHT: FREEZE MISSILES\nROCKETS: HIT HELI"
                 : game.FailureReason == "DRONE BOMB"
-                    ? "NIGHT: FREEZE BOMBS\nCRATES: SHOOT DRONES" : "";
+                    ? "NIGHT: FREEZE FALLING ROCKS\nCRATES: SHOOT DRONES" : "";
             failureHint.gameObject.SetActive(failureHint.text.Length > 0);
             bool busted = game.Capturing && !game.MissedRequiredItem;
             failureTitle.text = game.MissedRequiredItem ? "MISSED DIAMOND" : game.Capturing ? "BUSTED"

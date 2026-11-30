@@ -55,7 +55,7 @@ namespace Outlaws.WorldShift
         private readonly List<Crate> crates = new List<Crate>();
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly List<Material> materials = new List<Material>();
-        private Material finish, warning, fire, sparks, smokeFinish, redBeacon, blueBeacon, crateGlow;
+        private Material finish, warning, fire, dust, sparks, smokeFinish, redBeacon, blueBeacon, crateGlow;
         private Transform launcherMount, turret, barrel, muzzle, rocket, rocketFlame, killBurst;
         private readonly Transform[] rocketTrail = new Transform[12];
         private readonly Transform[] killFragments = new Transform[10];
@@ -73,6 +73,7 @@ namespace Outlaws.WorldShift
             finish = Mat("Police drone finish", Color.white, .15f);
             warning = Mat("Drone bomb warning", new Color(1f, .34f, .055f), .9f);
             fire = Mat("Drone blast fire", new Color(1f, .46f, .07f), 1f);
+            dust = Mat("Boulder impact dust", new Color(.86f, .87f, .88f), .35f);
             sparks = Mat("Drone hit sparks", new Color(1f, .88f, .4f), 1f);
             smokeFinish = Mat("Drone smoke", new Color(.22f, .25f, .28f), .12f);
             redBeacon = Mat("Drone red beacon", new Color(1f, .035f, .025f), 1f);
@@ -287,8 +288,10 @@ namespace Outlaws.WorldShift
                     continue;
                 }
                 float bob = Mathf.Sin(motionTime * 2.1f + i * 1.3f) * .35f;
-                d.Root.position = p.Position + p.Right * (d.Offset.x + sway) + p.Up * (d.Offset.y + bob) + p.Forward * d.Offset.z;
-                d.Root.rotation = facing * Quaternion.Euler(8f, 0f, Mathf.Cos(motionTime * .5f) * -6f);
+                // Mountain wind: each drone gets buffeted by its own gusts and fights back level.
+                float gust = (Mathf.PerlinNoise(animationTime * .45f, i * 3.7f) - .5f) * 2f;
+                d.Root.position = p.Position + p.Right * (d.Offset.x + sway + gust * .9f) + p.Up * (d.Offset.y + bob) + p.Forward * d.Offset.z;
+                d.Root.rotation = facing * Quaternion.Euler(8f, 0f, Mathf.Cos(motionTime * .5f) * -6f + gust * 12f);
                 float spin = (running && day) || game.StoryActive ? animationTime * 1500f : 0f;
                 for (int r = 0; r < d.Rotors.Count; r++) d.Rotors[r].localRotation = Quaternion.Euler(0f, spin + r * 45f, 0f);
             }
@@ -380,8 +383,8 @@ namespace Outlaws.WorldShift
                 if (falling)
                 {
                     float t = Mathf.InverseLerp(BombLaunchSeconds, BombImpactSeconds, bomb.Time);
-                    Vector3 pos = BombPoint(bomb.Origin, t, dest), next = BombPoint(bomb.Origin, Mathf.Min(1f, t + .02f), dest);
-                    view.Shell.SetPositionAndRotation(pos, Quaternion.LookRotation((next - pos).sqrMagnitude > .00001f ? next - pos : Vector3.down));
+                    Vector3 pos = BombPoint(bomb.Origin, t, dest) + s.Up * .5f;
+                    view.Shell.SetPositionAndRotation(pos, Quaternion.Euler(bomb.Time * 260f, bomb.Time * 140f + i * 50f, bomb.Time * 90f));
                 }
                 view.Rubble.gameObject.SetActive(bomb.Landed);
                 view.Rubble.SetPositionAndRotation(dest - s.Up * .03f, rot);
@@ -434,10 +437,21 @@ namespace Outlaws.WorldShift
         /// <summary>Police drone airframe (body, arms, motors, legs, gimbal). Shared with the Mountain escape scene.</summary>
         internal static void AppendFrame(WorldShiftArtMesh body)
         {
-            Color navy = new Color(.05f, .09f, .15f), white = new Color(.88f, .92f, .95f), metal = new Color(.25f, .3f, .35f);
-            body.ChamferBox(Vector3.zero, new Vector3(1.3f, .45f, 1.6f), .16f, white);
-            body.ChamferBox(new Vector3(0f, -.05f, 0f), new Vector3(1.36f, .2f, 1.66f), .06f, navy);
+            // Alpine mountain-patrol livery: signal orange shell, white band, charcoal canopy and arms,
+            // and a white cross on the front and top like a mountain rescue craft.
+            Color navy = new Color(.10f, .11f, .12f), white = new Color(.94f, .95f, .96f), metal = new Color(.25f, .3f, .35f);
+            Color orange = new Color(.98f, .42f, .08f), red = new Color(.78f, .08f, .06f);
+            body.ChamferBox(Vector3.zero, new Vector3(1.3f, .45f, 1.6f), .16f, orange);
+            body.ChamferBox(new Vector3(0f, -.05f, 0f), new Vector3(1.36f, .14f, 1.66f), .05f, white);
+            body.ChamferBox(new Vector3(0f, -.17f, 0f), new Vector3(1.32f, .06f, 1.62f), .02f, red);
             body.ChamferBox(new Vector3(0f, .28f, -.1f), new Vector3(.8f, .2f, .9f), .08f, navy);
+            foreach (var face in new[] { new Vector3(0f, .1f, .81f), new Vector3(0f, .1f, -.81f) })
+            {
+                body.Box(face, new Vector3(.42f, .12f, .02f), white);
+                body.Box(face, new Vector3(.12f, .42f, .02f), white);
+            }
+            body.Box(new Vector3(0f, .39f, -.1f), new Vector3(.4f, .02f, .11f), white);
+            body.Box(new Vector3(0f, .39f, -.1f), new Vector3(.11f, .02f, .4f), white);
             body.Cylinder(new Vector3(0f, -.42f, .45f), .2f, .14f, .25f, metal, 10); // camera / searchlight gimbal
             body.Cylinder(new Vector3(0f, -.48f, .45f), .12f, .12f, .03f, new Color(1f, .95f, .7f), 10);
             foreach (float sx in new[] { -1f, 1f })
@@ -484,9 +498,9 @@ namespace Outlaws.WorldShift
                 // The command drone carries POLICE lettering facing the chasing camera.
                 var label = new GameObject("Command drone POLICE lettering", typeof(TextMeshPro)).GetComponent<TextMeshPro>();
                 label.transform.SetParent(d.Root, false);
-                label.transform.localPosition = new Vector3(0f, -.02f, -.85f);
-                label.transform.localRotation = Quaternion.identity;
-                label.rectTransform.sizeDelta = new Vector2(1.3f, .3f); label.text = "POLICE";
+                label.transform.localPosition = new Vector3(0f, -.32f, .84f);
+                label.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                label.rectTransform.sizeDelta = new Vector2(1.2f, .16f); label.text = "POLICE";
                 label.alignment = TextAlignmentOptions.Center;
                 WorldShiftTypography.Apply(label, FontStyles.Bold, 2f);
                 label.enableAutoSizing = true; label.fontSizeMin = .3f; label.fontSizeMax = 2f;
@@ -566,11 +580,12 @@ namespace Outlaws.WorldShift
                 v.Marker = MeshObject("Drone bomb target square", square, v.Root, warning);
                 var ring = new WorldShiftArtMesh(); ring.Ring(1f, .08f, Color.white);
                 v.Reticle = MeshObject("Drone bomb countdown ring", ring, v.Root, warning);
+                // Drones drop boulders onto the pass: grey granite with a snow cap.
                 var shell = new WorldShiftArtMesh();
-                shell.Cylinder(new Vector3(0f, 0f, -.35f), .22f, .22f, .7f, new Color(.12f, .15f, .18f), 10);
-                shell.Cylinder(new Vector3(0f, 0f, .35f), .22f, 0f, .25f, new Color(.95f, .25f, .08f), 10);
-                v.Shell = MeshObject("Falling drone bomb", shell, v.Root, finish);
-                v.Blast = EffectRock("Drone bomb fireball", v.Root, fire);
+                shell.Rock(Vector3.zero, new Vector3(1.1f, .95f, 1.05f), new Color(.46f, .45f, .44f), 31 + i);
+                shell.Rock(new Vector3(.05f, .32f, 0f), new Vector3(.75f, .35f, .7f), new Color(.93f, .95f, .98f), 41 + i);
+                v.Shell = MeshObject("Falling boulder", shell, v.Root, finish);
+                v.Blast = EffectRock("Boulder impact dust and snow", v.Root, dust);
                 var rubble = new WorldShiftArtMesh();
                 rubble.Box(Vector3.zero, new Vector3(1.8f, .035f, 1.8f), new Color(.07f, .08f, .09f));
                 rubble.Rock(new Vector3(-.3f, .25f, .15f), new Vector3(.9f, .55f, 1f), new Color(.42f, .4f, .38f), 3 + i);

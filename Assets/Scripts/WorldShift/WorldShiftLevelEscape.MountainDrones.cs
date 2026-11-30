@@ -14,6 +14,7 @@ namespace Outlaws.WorldShift
         private Transform[] escapeDrones;
         private Vector3[] droneHover;
         private Transform crashFire, crashSmoke, crashFlash;
+        private readonly Transform[] crashSnow = new Transform[14];
         private Material droneRed, droneBlue;
         private AudioSource crashAudio;
         private AudioClip crashClip;
@@ -66,6 +67,9 @@ namespace Outlaws.WorldShift
             var puffs = new WorldShiftArtMesh();
             for (int i = 0; i < 8; i++) puffs.Rock(new Vector3(Mathf.Sin(i * 2.4f) * .8f, i * 1.5f, Mathf.Cos(i * 2.4f) * .8f), Vector3.one * (1f + i * .25f), Color.white, i + 3);
             crashSmoke = Draw("Drone crash smoke column", puffs, smokeMat);
+            // The drone ploughs into the snowy meadow: a burst of snow sprays out around the fireball.
+            var snowMat = Finish("Drone crash snow spray", new Color(.93f, .96f, 1f), .45f);
+            for (int i = 0; i < crashSnow.Length; i++) crashSnow[i] = Draw("Snow spray " + i, ball, snowMat);
             crashAudio = new GameObject("Drone crash audio").AddComponent<AudioSource>();
             crashAudio.transform.SetParent(stage, false); crashAudio.playOnAwake = false; crashAudio.spatialBlend = 0f;
             crashClip = WorldShiftMountainDrones.Cue("Escape drone crash", .9f, 1);
@@ -108,6 +112,16 @@ namespace Outlaws.WorldShift
             crashSmoke.gameObject.SetActive(boom >= 0f);
             crashSmoke.localPosition = CrashAt;
             crashSmoke.localScale = Vector3.one * Mathf.Lerp(.3f, 1.6f, Mathf.Clamp01(boom / 2.5f));
+            for (int i = 0; i < crashSnow.Length; i++)
+            {
+                bool spray = boom >= 0f && boom < 1.4f;
+                crashSnow[i].gameObject.SetActive(spray);
+                if (!spray) continue;
+                float a = i * 2.39996f, speed = 4f + i % 4;
+                crashSnow[i].localPosition = CrashAt + new Vector3(Mathf.Cos(a) * speed, 6f + i % 3 * 2f, Mathf.Sin(a) * speed) * boom
+                    + Vector3.down * (boom * boom * 7f);
+                crashSnow[i].localScale = Vector3.one * (.6f + i % 3 * .25f) * Mathf.Clamp01((1.4f - boom) * 2f);
+            }
             if (boom >= 0f && !crashHeard)
             {
                 crashHeard = true;
