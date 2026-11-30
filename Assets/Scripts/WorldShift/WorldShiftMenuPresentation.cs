@@ -74,8 +74,16 @@ namespace Outlaws.WorldShift
             var index=Panel(face,"Route number",new Vector2(.045f,.76f),new Vector2(.17f,.94f),new Color(.02f,.05f,.075f,.90f));RoundCard(index);
             MenuText(index,level.ToString("00"),0,0,1,1,15,open?Cream:Muted,FontStyles.Bold).alignment=TextAlignmentOptions.Center;
             DifficultyPill(face,WorldShiftLevels.Difficulty(level),open);
+            if(WorldShiftLevels.Environments[level]==ShiftLevel.Mountain&&WorldShiftLevels.MountainDronesDown) DronesDownBadge(face);
             if(beaten) Badge(face,ShiftIcon.Check,CompletedGreen,26,new Vector2(.92f,.85f));
             MenuText(face,WorldShiftLevels.Name(level),.055f,.18f,.85f,.37f,32,open?Cream:new Color(.76f,.80f,.81f),FontStyles.Bold);
+        // Mountain's clean-getaway mark: every police drone was shot down on a winning run.
+        private static void DronesDownBadge(RectTransform face)
+        {
+            var pill=Panel(face,"Drones down badge",new Vector2(.055f,.375f),new Vector2(.47f,.455f),new Color(.02f,.05f,.075f,.88f));RoundCard(pill);
+            var label=MenuText(pill,"DRONES DOWN",0,0,1,1,13,WorldShiftLevelProps.CollectionColour,FontStyles.Bold);
+            label.alignment=TextAlignmentOptions.Center;label.characterSpacing=2;label.textWrappingMode=TextWrappingModes.NoWrap;
+        }
             Badge(face,open?ShiftIcon.Next:ShiftIcon.Lock,open?RouteTeal:Muted,19,new Vector2(.93f,.17f));
             return tile;
         }

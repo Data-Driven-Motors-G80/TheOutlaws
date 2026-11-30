@@ -9,7 +9,7 @@ namespace Outlaws.WorldShift
         private GameObject finishResult, finishCinematic, finishBackdrop;
         private RectTransform finishCard;
         private Button finishContinue, finishSkip;
-        private TMP_Text escapeCaption;
+        private TMP_Text escapeCaption, droneResult;
         private void BuildEscapeFinish(Transform safe)
         {
             complete=WorldShiftMenu.Panel(safe,"Level complete",Vector2.zero,Vector2.one,Color.clear).gameObject;
@@ -38,6 +38,7 @@ namespace Outlaws.WorldShift
             PauseLabel(hero,WorldShiftLevels.Name(destination),.08f,.12f,.94f,.29f,48,Cream,FontStyles.Bold);
             PauseLabel(finishCard,game.Course.Training?"Ready for\nthe getaway":"You lost them",.49f,.52f,.95f,.81f,44,Cream,FontStyles.Bold);
             if(!hasNext) PauseLabel(finishCard,"Every route escaped.",.49f,.435f,.95f,.515f,19,PauseMuted);
+            else if(game.MountainDrones!=null) droneResult=PauseLabel(finishCard,"",.49f,.435f,.95f,.515f,19,PauseMuted);
             finishContinue=PauseAction(finishCard,hasNext?"Continue to "+WorldShiftLevels.Name(destination):"Back to routes",new Vector2(.49f,.265f),new Vector2(.95f,.385f),ShiftIcon.Play,ContinueAfterEscape,true);
             PauseLabel(finishContinue.transform,"ENTER",.79f,.12f,.96f,.88f,11,PauseFace).alignment=TextAlignmentOptions.Right;
             if(hasNext) PauseAction(finishCard,"Level select",new Vector2(.49f,.13f),new Vector2(.715f,.23f),ShiftIcon.Home,WorldShiftLevels.Menu);
@@ -70,9 +71,20 @@ namespace Outlaws.WorldShift
                 finishCard.localScale=Vector3.one*Mathf.Max(.1f,scale);
             }
             finishSkip.interactable=game.Escape.CanSkip;
+            if(droneResult!=null)
+            {
+                // Built before the run ends, so the ending line is filled in here.
+                bool clean=game.MountainDrones.Defeated;
+                droneResult.text=clean?"All five drones shot down.":"The drones are still watching.";
+                droneResult.color=clean?WorldShiftLevelProps.CollectionColour:PauseMuted;
+            }
             bool departed=game.Escape.Progress>.45f;
             escapeCaption.text=game.Environment==ShiftLevel.Ocean
                 ?departed?"Too late, officers.":"Catch the ferry."
+                :game.Escape.MountainHasDroneEnding
+                ?game.Escape.MountainCleanGetaway
+                    ?departed?"No eyes in the sky. A clean escape.":"Their last drone is going down."
+                    :departed?"You lost the cops... but the drones are still watching.":"One last turn. Keep going."
                 :departed?"A closed door. A clean escape.":"One last turn. Keep going.";
         }
     }

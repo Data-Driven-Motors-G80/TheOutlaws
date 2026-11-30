@@ -112,7 +112,8 @@ namespace Outlaws.WorldShift
             BuildCheckpoints();
             BuildCoastalBridge();
             BuildSigns();
-            if (game.Collection != null && ocean == null)
+            // Ocean and Mountain draw their own rocket crates instead of diamonds.
+            if (game.Collection != null && ocean == null && !(game.LevelMode && game.Environment == ShiftLevel.Mountain))
                 foreach (var item in game.Collection.Items)
                     requiredItems.Add(WorldShiftLevelProps.RequiredItem(transform, route, item));
             UpdateVisibility(0f);

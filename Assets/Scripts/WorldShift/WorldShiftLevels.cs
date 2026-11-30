@@ -19,6 +19,10 @@ namespace Outlaws.WorldShift
         private const string UnlockAllKey = "WorldShift.Levels.UnlockAll";
         // Bit per level: levels can be played in any order, so "highest beaten" alone cannot say which are done.
         private const string BeatenMaskKey = "WorldShift.Levels.BeatenMask";
+        // Set when Mountain is finished with all five police drones shot down (the clean-getaway ending).
+        private const string MountainDronesKey = "WorldShift.Levels.MountainDronesDown";
+        public static bool MountainDronesDown => PlayerPrefs.GetInt(MountainDronesKey, 0) == 1;
+        public static void MarkMountainDronesDown() { PlayerPrefs.SetInt(MountainDronesKey, 1); PlayerPrefs.Save(); }
 
         /// <summary>The level being played, or -1 outside level play.</summary>
         public static int Current { get; private set; } = -1;
@@ -100,7 +104,7 @@ namespace Outlaws.WorldShift
             }
         }
 
-        public static void ResetProgress() { PlayerPrefs.DeleteKey(BeatenKey); PlayerPrefs.DeleteKey(BeatenMaskKey); PlayerPrefs.Save(); }
+        public static void ResetProgress() { PlayerPrefs.DeleteKey(BeatenKey); PlayerPrefs.DeleteKey(BeatenMaskKey); PlayerPrefs.DeleteKey(MountainDronesKey); PlayerPrefs.Save(); }
 
         public static bool Play(int level, string from = "menu")
         {

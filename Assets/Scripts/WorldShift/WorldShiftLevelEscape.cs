@@ -44,7 +44,7 @@ namespace Outlaws.WorldShift
             blueLens = cruiser.Find("Blue roof light lens").GetComponent<Renderer>();
             lensProperties = new MaterialPropertyBlock();
             if (game.Environment == ShiftLevel.Ocean) BuildHarbour();
-            else if (game.Environment == ShiftLevel.Mountain) BuildMountainTunnel();
+            else if (game.Environment == ShiftLevel.Mountain) { BuildMountainTunnel(); BuildMountainDrones(); }
             else BuildPassage();
             if (IsFinale) BuildFinalOverlook();
             engine = Source("Final getaway engine", "WS_Engine", true);
@@ -119,6 +119,7 @@ namespace Outlaws.WorldShift
             Vector3 target = ocean ? new Vector3(0, 1, Mathf.Lerp(-3, 23, Progress)) : new Vector3(0, 1.8f, Mathf.Lerp(-3, 18, Progress));
             view.transform.SetPositionAndRotation(stage.TransformPoint(camera), Quaternion.LookRotation(target - camera, Vector3.up));
             view.fieldOfView = 55f;
+            if (escapeDrones != null) PoseMountainDrones();
             if (IsFinale) ApplyFinalOverlook();
         }
         private void Lens(Renderer renderer, float strength)
@@ -252,6 +253,7 @@ namespace Outlaws.WorldShift
         {
             foreach(var mesh in meshes) if(mesh!=null) Destroy(mesh);
             foreach(var material in materials) if(material!=null) Destroy(material);
+            if(crashClip!=null) Destroy(crashClip);
         }
     }
 }

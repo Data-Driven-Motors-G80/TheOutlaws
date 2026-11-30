@@ -275,6 +275,9 @@ namespace Outlaws.WorldShift
 
         private void Refresh()
         {
+            // Mountain needs no drone text: the five drones themselves show what is left.
+            if (collectionStatus != null && game.MountainDrones != null)
+                collectionStatus.transform.parent.gameObject.SetActive(false);
             if (collectionStatus != null)
                 collectionStatus.text = game.OceanBoss != null ? game.OceanBoss.Status : game.MissedRequiredItem ? (oceanHud ? "MISS - RETRY" : "MISSED DIAMOND - RETRY")
                     : (oceanHud ? "" : "DIAMONDS ") + game.Collection.Count + " / " + game.Course.RequiredItems.Length;

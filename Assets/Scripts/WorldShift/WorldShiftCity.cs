@@ -22,8 +22,9 @@ namespace Outlaws.WorldShift
         private ShiftHazard[] levelHazards;
         public WorldShiftLevelCollection Collection { get; private set; }
         public WorldShiftOceanHelicopter OceanBoss { get; private set; }
+        public WorldShiftMountainDrones MountainDrones { get; private set; }
         public string FailureReason => State == ShiftRunState.Retrying ? lastFailure : "";
-        private float RetryDuration => lastFailure == "DOLPHIN COLLISION" || lastFailure == "AIR STRIKE" ? 3f : Capturing ? 1.6f
+        private float RetryDuration => lastFailure == "DOLPHIN COLLISION" || lastFailure == "AIR STRIKE" || lastFailure == "DRONE BOMB" ? 3f : Capturing ? 1.6f
             : GapFall ? GapFallWatchSeconds + 1.05f : 1.05f;
         /// <summary>Mountain: the car drove off through a guardrail gap. The camera watches it drop into the valley first.</summary>
         public bool GapFall { get; private set; }
@@ -171,7 +172,7 @@ namespace Outlaws.WorldShift
                     foreach (var checkpoint in course.Checkpoints)
                         if (checkpoint.Distance <= at) hazard.WakeFloor = Mathf.Max(hazard.WakeFloor, checkpoint.Distance);
                 }
-                Collection = new WorldShiftLevelCollection(course.RequiredItems, environment == ShiftLevel.Ocean);
+                Collection = new WorldShiftLevelCollection(course.RequiredItems, environment == ShiftLevel.Ocean || environment == ShiftLevel.Mountain);
             }
             GetawayMode = !LevelMode && WorldShiftFlow.Escape.Status == GetawayRunState.RunStatus.Running;
             if (GetawayMode) { fuel.SetCapacity(WorldShiftFlow.Garage.FuelCapacity); fuel.RefillToFull(); }
@@ -232,6 +233,8 @@ namespace Outlaws.WorldShift
                 Escape=gameObject.AddComponent<WorldShiftLevelEscape>();Escape.Bind(this,view);
                 if (environment == ShiftLevel.Ocean)
                 { OceanBoss = gameObject.AddComponent<WorldShiftOceanHelicopter>(); OceanBoss.Bind(this); }
+                if (environment == ShiftLevel.Mountain && course.RequiredItems.Length > 0)
+                { MountainDrones = gameObject.AddComponent<WorldShiftMountainDrones>(); MountainDrones.Bind(this); }
                 levelHud = gameObject.AddComponent<WorldShiftLevelHud>();
                 levelHud.Bind(this);
             }
@@ -540,10 +543,15 @@ namespace Outlaws.WorldShift
                     trainingSignShownAt = Time.realtimeSinceStartup;
                     WorldShiftLevelAnalytics.SignShown(checkpointIndex);
                 }
-                if (Collection != null && !Collection.Step(previous, next, previousLateral, nextLateral, OceanBoss == null || (!OceanBoss.Defeated && World == ShiftWorld.Day)))
+                // Optional rocket crates are Day-only and stop appearing once the pursuer is down.
+                bool canCollect = OceanBoss != null ? !OceanBoss.Defeated && World == ShiftWorld.Day
+                    : MountainDrones != null ? !MountainDrones.Defeated && World == ShiftWorld.Day : true;
+                if (Collection != null && !Collection.Step(previous, next, previousLateral, nextLateral, canCollect))
                 { Fail("MISSED ITEM"); break; }
                 if (OceanBoss != null && OceanBoss.Step(dt, previous, next, previousLateral, nextLateral))
                 { Fail(OceanBoss.CollisionReason); break; }
+                if (MountainDrones != null && MountainDrones.Step(dt, previous, next, previousLateral, nextLateral))
+                { Fail(MountainDrones.CollisionReason); break; }
                 UpdateMergeState();
                 presentation.StepPedestrians(dt);
                 CollectFuel(previous, next, previousLateral, nextLateral);
@@ -554,6 +562,7 @@ namespace Outlaws.WorldShift
                     checkpointIndex++;
                     Collection?.SaveCheckpoint();
                     OceanBoss?.SaveCheckpoint();
+                    MountainDrones?.SaveCheckpoint();
                     trainingLessonRead = completedTrainingSigns.Contains(checkpointIndex);
                     if (LevelMode)
                     {
@@ -571,7 +580,7 @@ namespace Outlaws.WorldShift
                 else if (Distance >= RunLength)
                 {
                     State = ShiftRunState.Won;
-                    if (LevelMode) { WorldShiftLevels.Complete(LevelIndex); WorldShiftLevelAnalytics.Completed(); }
+                    if (LevelMode) { WorldShiftLevels.Complete(LevelIndex); if (MountainDrones != null && MountainDrones.Defeated) WorldShiftLevels.MarkMountainDronesDown(); WorldShiftLevelAnalytics.Completed(); }
                     Getaway?.Finish(Lateral);
                 }
             }
@@ -674,6 +683,7 @@ namespace Outlaws.WorldShift
             CheckpointNoticeRemaining = 0f;
             Collection?.Restore(checkpoint.Distance);
             OceanBoss?.Restore(checkpoint.Distance);
+            MountainDrones?.Restore(checkpoint.Distance);
             Distance = checkpoint.Distance;
             Lateral = checkpoint.Lateral;
             retryRemaining = 0f;
