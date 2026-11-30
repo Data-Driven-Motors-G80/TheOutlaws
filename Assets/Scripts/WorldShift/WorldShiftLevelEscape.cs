@@ -40,6 +40,7 @@ namespace Outlaws.WorldShift
             stage.position = Vector3.down * 2000f;
             coupe = WorldShiftPlayerCarArt.Build(stage).transform;
             cruiser = WorldShiftPoliceCarArt.Build(stage).transform;
+            if (game.Environment == ShiftLevel.Mountain) cruiser.GetComponent<WorldShiftPoliceCarArt>().AddMountainKit();
             redLens = cruiser.Find("Red roof light lens").GetComponent<Renderer>();
             blueLens = cruiser.Find("Blue roof light lens").GetComponent<Renderer>();
             lensProperties = new MaterialPropertyBlock();

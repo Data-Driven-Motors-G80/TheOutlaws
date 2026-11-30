@@ -216,6 +216,7 @@ namespace Outlaws.WorldShift
             {
                 var policeArt=Police.GetComponentInChildren<WorldShiftPoliceCarArt>();
                 policeArt.gameObject.AddComponent<WorldShiftPoliceEmergencyEffects>().Bind(this);
+                if (environment == ShiftLevel.Mountain) policeArt.AddMountainKit();
             }
             UpdatePolice(0f);
             if (!GetawayMode && !LevelMode)

@@ -13,6 +13,7 @@ namespace Outlaws.WorldShift
         private Vector3 previousPosition;
         private bool poseReady;
         private float wheelAngle;
+        private bool mountainKit;
 
         public static GameObject Build(Transform parent)
         {
@@ -86,6 +87,52 @@ namespace Outlaws.WorldShift
             Draw("POLICE livery and roof unit number",markings,finish);
             Draw("Police headlamps and tail lamps",lamps,lens);
             Draw("Red roof light lens",red,lens);Draw("Blue roof light lens",blue,lens);
+        }
+
+        /// <summary>
+        /// Mountain-only extras on the shared cruiser, matching the alpine patrol drones: an orange door stripe,
+        /// a wordless orange rescue roof box with a white cross, snow chains on every tyre, and snow on the
+        /// bonnet, boot and sills. The black-and-white body, POLICE livery and light bar stay unchanged.
+        /// </summary>
+        public void AddMountainKit()
+        {
+            if (mountainKit) return;
+            mountainKit = true;
+            Color orange = new Color(.98f, .42f, .08f), red = new Color(.78f, .08f, .06f), white = new Color(.95f, .96f, .97f);
+            Color snow = new Color(.92f, .95f, 1f), chain = new Color(.62f, .66f, .70f), black = new Color(.035f, .050f, .065f);
+            var kit = new WorldShiftArtMesh();
+            foreach (float side in new[] { -1f, 1f })
+            {
+                // Door stripe above the POLICE lettering, with a thin red pin line.
+                kit.Box(new Vector3(side * .917f, .705f, -.08f), new Vector3(.012f, .075f, 1.62f), orange);
+                kit.Box(new Vector3(side * .918f, .662f, -.08f), new Vector3(.012f, .018f, 1.62f), red);
+                // Slush thrown up along the sills.
+                kit.ChamferBox(new Vector3(side * .89f, .27f, 0f), new Vector3(.04f, .06f, 3.2f), .015f, snow);
+            }
+            // Rescue roof box behind the light bar: orange, white cross, black feet.
+            kit.ChamferBox(new Vector3(0f, 1.31f, -.48f), new Vector3(.95f, .15f, .34f), .04f, orange);
+            kit.Box(new Vector3(0f, 1.388f, -.48f), new Vector3(.26f, .01f, .08f), white);
+            kit.Box(new Vector3(0f, 1.388f, -.48f), new Vector3(.08f, .01f, .26f), white);
+            foreach (float x in new[] { -.38f, .38f }) kit.Box(new Vector3(x, 1.225f, -.48f), new Vector3(.06f, .04f, .3f), black);
+            // Snow on the bonnet edges (clear of the POLICE lettering), boot and roof.
+            kit.Rock(new Vector3(0f, .855f, 1.58f), new Vector3(1.3f, .05f, .24f), snow, 7);
+            kit.Rock(new Vector3(0f, .85f, .68f), new Vector3(1.2f, .045f, .16f), snow, 9);
+            kit.Rock(new Vector3(0f, .83f, -1.38f), new Vector3(1.35f, .06f, .5f), snow, 11);
+            kit.Rock(new Vector3(-.3f, 1.215f, .02f), new Vector3(.6f, .035f, .16f), snow, 13);
+            Draw("Mountain patrol stripe, roof box and snow", kit, materials[0]);
+            // Snow chains ride on the wheels, so they turn with them.
+            foreach (var wheel in wheels)
+            {
+                var links = new WorldShiftArtMesh();
+                for (int i = 0; i < 10; i++)
+                {
+                    float angle = i * Mathf.PI / 5f;
+                    var at = new Vector3(0f, Mathf.Cos(angle) * .348f, Mathf.Sin(angle) * .348f);
+                    links.Box(at, new Vector3(.19f, .028f, .028f), chain);
+                }
+                var chains = Draw("Snow chains", links, materials[0]).transform;
+                chains.SetParent(wheel, false);
+            }
         }
 
         private static void Lettering(WorldShiftArtMesh mesh,string text,Vector3 centre,Vector3 right,Vector3 up,float width,float height,Color colour)
