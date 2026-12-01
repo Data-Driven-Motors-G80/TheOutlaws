@@ -42,8 +42,8 @@ namespace Outlaws.WorldShift
             // Lowered, only the flat world-coloured dashes show on the road.
             // Thick dashed paint flush with the road marks where the barrier rises; never a raised wireframe or dark opening.
             const float stripe = .22f, dash = .95f, gap = .32f;
-            // Snow ice sheets (and Mountain's graded road) would bury flush paint, so the dashes ride just above them.
-            float paint = environment == ShiftLevel.Snow || environment == ShiftLevel.Mountain ? .058f : .012f;
+            // Snow ice sheets (and Mountain's and Desert's graded, rolling roads) would bury flush paint, so the dashes ride just above them.
+            float paint = environment == ShiftLevel.Snow || environment == ShiftLevel.Mountain || environment == ShiftLevel.Desert ? .058f : .012f;
             for(float z=-d*.5f; z<d*.5f; z+=dash+gap)
             {
                 float length=Mathf.Min(dash,d*.5f-z);
@@ -135,7 +135,8 @@ namespace Outlaws.WorldShift
                     for (float sx=-w*.5f+.12f; sx<w*.5f-.12f; sx+=.42f)
                         if (!OverIcon(sx+band*.5f,band*.5f,band)) foreach (float side in new[] {-1f,1f})
                         {
-                            float z=side*(front+.006f);
+                            // In front of the dark band (front+.012), never behind or flush with it.
+                            float z=side*(front+.02f);
                             art.Quad(new Vector3(x+sx,0,z),new Vector3(x+sx+.14f,0,z),
                                 new Vector3(x+sx+.14f+band,band,z),new Vector3(x+sx+band,band,z),stripe);
                             art.Quad(new Vector3(x+sx+band,band,z),new Vector3(x+sx+.14f+band,band,z),
@@ -148,10 +149,11 @@ namespace Outlaws.WorldShift
                 case ShiftLevel.Desert:
                 {
                     // Weathered stockade: plank seams, timber end posts and sand drifted against the foot.
-                    for (int i=1;i<5;i++) if (i!=2) OnBothFaces(h*i/5f,.035f,-w*.5f,w*.5f,.02f,woodDark);
+                    // Posts, sand and seams stand slightly proud of the panel and each other: coincident faces flicker.
+                    for (int i=1;i<5;i++) if (i!=2) OnBothFaces(h*i/5f,.035f,-w*.5f+.19f,w*.5f-.19f,.02f,woodDark);
                     foreach (float px in new[] {-w*.5f+.09f,w*.5f-.09f})
-                        art.Box(new Vector3(x+px,h*.5f,0),new Vector3(.18f,h,d),wood);
-                    art.Box(new Vector3(x,h*.07f,0),new Vector3(w,h*.14f,d),new Color(.86f,.7f,.47f));
+                        art.Box(new Vector3(x+px+Mathf.Sign(px)*.01f,h*.5f+.01f,0),new Vector3(.2f,h+.02f,d+.03f),wood);
+                    art.Box(new Vector3(x,h*.07f,0),new Vector3(w-.04f,h*.14f,d+.05f),new Color(.86f,.7f,.47f));
                     break;
                 }
                 case ShiftLevel.Ocean:
@@ -161,11 +163,13 @@ namespace Outlaws.WorldShift
                     foreach(float edge in new[]{-1f,1f})
                     {
                         float rib=edge*(w*.5f-.09f);
-                        art.ChamferBox(new Vector3(x+rib,h*.48f,0),new Vector3(.16f,h*.88f,d+.025f),.025f,new Color(.23f,.29f,.32f));
-                        OnBothFaces(h*.9f,.07f,rib-.07f,rib+.07f,.045f,new Color(1f,.8f,.35f));
+                        // Ribs stand 13 mm proud of the tape and their caps sit on the rib face, so nothing is coincident.
+                        art.ChamferBox(new Vector3(x+rib,h*.48f,0),new Vector3(.16f,h*.88f,d+.05f),.025f,new Color(.23f,.29f,.32f));
+                        foreach (float side in new[] {-1f,1f})
+                            art.Box(new Vector3(x+rib,h*.9f,side*(front+.031f)),new Vector3(.14f,.07f,.012f),new Color(1f,.8f,.35f));
                     }
                     // Rubber crown and rivets stay clear of the shared sun/moon symbol.
-                    art.Box(new Vector3(x,h-.07f,0),new Vector3(w,.14f,d),new Color(.05f,.05f,.06f));
+                    art.Box(new Vector3(x,h-.07f,0),new Vector3(w+.03f,.16f,d+.03f),new Color(.05f,.05f,.06f));
                     for (float rx=-w*.5f+.18f; rx<w*.5f-.1f; rx+=.34f)
                         foreach (float ry in new[] {h*.2f,h*.78f})
                             if (!OverIcon(rx,ry,.06f)) FaceBox(rx-.03f,rx+.03f,ry,.06f,.03f,ink);

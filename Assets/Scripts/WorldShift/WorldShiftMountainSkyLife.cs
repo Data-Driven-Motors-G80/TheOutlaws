@@ -132,9 +132,9 @@ namespace Outlaws.WorldShift
             // Window band glows warmly at Night.
             var glass = new WorldShiftArtMesh();
             foreach (float z in new[] { -1.16f, 1.16f })
-                glass.Box(new Vector3(0f, -4.05f, z), new Vector3(2.2f, .85f, .04f), Color.white);
+                glass.Box(new Vector3(0f, -4.05f, z), new Vector3(2.2f, .85f, .08f), Color.white); // well clear of the cabin faces
             foreach (float x in new[] { -1.36f, 1.36f })
-                glass.Box(new Vector3(x, -4.05f, 0f), new Vector3(.04f, .85f, 1.8f), Color.white);
+                glass.Box(new Vector3(x, -4.05f, 0f), new Vector3(.08f, .85f, 1.8f), Color.white);
             Render(cabin, "Cable car windows", glass, windows);
             return cabin;
         }

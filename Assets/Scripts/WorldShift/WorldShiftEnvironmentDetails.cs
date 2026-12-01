@@ -125,7 +125,7 @@ namespace Outlaws.WorldShift
                 frame.Box(new Vector3(0,edge*(height*.5f-.65f),-.225f),new Vector3(width-.6f,.32f,.015f),accent);
             Render(board,"Illuminated billboard frame",frame,cityAdvertisementSurface);
             var label=new GameObject("Advertisement lettering",typeof(TextMeshPro)).GetComponent<TextMeshPro>();
-            label.transform.SetParent(board,false); label.transform.localPosition=new Vector3(0,0,-.24f);
+            label.transform.SetParent(board,false); label.transform.localPosition=new Vector3(0,0,-.26f); // clear of the face bars: no flicker
             WorldShiftTypography.Apply(label,FontStyles.Bold,36f);
             label.text=message; label.color=new Color(.98f,.96f,.89f);
             label.alignment=TextAlignmentOptions.Center;

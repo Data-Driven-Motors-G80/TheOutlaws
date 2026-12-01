@@ -65,10 +65,10 @@ namespace Outlaws.WorldShift
             Render(root,"Shop display glazing",glazing,windows);
             Render(root,"Illuminated shop sign boards",light,cityShopSigns);
             Quaternion streetFace=Quaternion.Euler(0,side*90f,0);
-            ShopLabel(root,new Vector3(frontage-side*.23f,4.5f,0),streetFace,13.6f,CityShopNames[kind]);
-            ShopLabel(root,new Vector3(0,4.5f,-7.80f),Quaternion.identity,width,CityShopNames[kind]);
+            ShopLabel(root,new Vector3(frontage-side*.25f,4.5f,0),streetFace,13.6f,CityShopNames[kind]);
+            ShopLabel(root,new Vector3(0,4.5f,-7.82f),Quaternion.identity,width,CityShopNames[kind]);
             // Real illustrated panels on the display window and the approach-facing wall.
-            ShopPoster(root,new Vector3(frontage-side*.15f,1.95f,-4.7f),streetFace,1.4f,2.65f,kind);
+            ShopPoster(root,new Vector3(frontage-side*.17f,1.95f,-4.7f),streetFace,1.4f,2.65f,kind);
             ShopPoster(root,new Vector3(-side*width*.29f,1.95f,-7.72f),Quaternion.identity,1.4f,2.65f,kind);
             // Large roof-mounted pictures face approaching traffic, instead of relying
             // on small windows that only become visible beside the car.
@@ -98,8 +98,8 @@ namespace Outlaws.WorldShift
             frame.Box(new Vector3(0,.95f,-.22f),new Vector3(width+.15f,pictureHeight+2.05f,.025f),accent);
             frame.Box(new Vector3(0,pictureHeight*.5f+1.0f,-.25f),new Vector3(width,1.7f,.025f),accent*.45f);
             Render(sign,"Large illuminated shop sign frame",frame,cityShopSigns);
-            ShopPoster(sign,new Vector3(0,0,-.27f),Quaternion.identity,width,pictureHeight,kind);
-            ShopLabel(sign,new Vector3(0,pictureHeight*.5f+1f,-.29f),Quaternion.identity,width-.35f,CityShopNames[kind],1.5f);
+            ShopPoster(sign,new Vector3(0,0,-.28f),Quaternion.identity,width,pictureHeight,kind);
+            ShopLabel(sign,new Vector3(0,pictureHeight*.5f+1f,-.31f),Quaternion.identity,width-.35f,CityShopNames[kind],1.5f); // 2 cm clear of the board: no flicker
         }
 
         private void CityShopPoleSign(float at,float side,int kind)

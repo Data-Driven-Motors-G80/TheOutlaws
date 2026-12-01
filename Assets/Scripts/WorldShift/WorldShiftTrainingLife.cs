@@ -174,7 +174,7 @@ namespace Outlaws.WorldShift
             var lit = new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
-                var lens = new WorldShiftArtMesh(); lens.Box(post + new Vector3(0, 4.35f - i * .45f, -.265f), new Vector3(.3f, .3f, .03f), lamps[i]);
+                var lens = new WorldShiftArtMesh(); lens.Box(post + new Vector3(0, 4.35f - i * .45f, -.265f), new Vector3(.32f, .32f, .03f), lamps[i]); // larger than the dim lamp: no shared faces
                 var holder = TrainingPart(root, "Traffic light lens " + i, Vector3.zero, Quaternion.identity);
                 Render(holder, "Lit lens", lens, windows); lit[i] = holder.gameObject;
             }
@@ -262,7 +262,7 @@ namespace Outlaws.WorldShift
             Color dark = new Color(.06f, .07f, .08f);
             body.ChamferBox(new Vector3(0, .62f, 0), new Vector3(1.8f, .62f, 3.9f), .12f, paint);
             body.ChamferBox(new Vector3(0, 1.14f, -.2f), new Vector3(1.5f, .5f, 1.9f), .1f, paint * .9f);
-            body.Box(new Vector3(0, .95f, 0), new Vector3(1.82f, .12f, 3.92f), AcademyWhite); // academy stripe
+            body.Box(new Vector3(0, .94f, 0), new Vector3(1.83f, .12f, 3.93f), AcademyWhite); // academy stripe, clear of the cabin's faces
             body.Box(new Vector3(0, 1.47f, -.2f), new Vector3(.55f, .16f, .3f), AcademyOrange); // instructor roof light
             foreach (float x in new[] { -.86f, .86f })
                 foreach (float z in new[] { -1.25f, 1.25f }) body.Box(new Vector3(x, .34f, z), new Vector3(.3f, .62f, .62f), dark);

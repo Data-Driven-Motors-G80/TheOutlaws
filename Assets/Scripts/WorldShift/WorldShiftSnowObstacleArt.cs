@@ -82,7 +82,7 @@ namespace Outlaws.WorldShift
             // Bright, continuous lower edges make the full blocked width readable on approach.
             Color marker=world==ShiftWorld.Day?WorldShiftLevelProps.SwitchColour:WorldShiftLevelProps.NightColour;
             foreach(float side in new[]{-1f,1f})
-                art.Box(new Vector3(0,h*.19f,side*(d*.5f-.04f)),new Vector3(w,h*.16f,.06f),marker);
+                art.Box(new Vector3(0,h*.19f,side*(d*.5f+.004f)),new Vector3(w,h*.16f,.03f),marker); // 2 cm proud of the bank face (never coincident), inside the footprint
         }
 
         internal static void WorldPanel(WorldShiftArtMesh art,Vector3 centre,float width,float height,ShiftWorld world)
@@ -92,7 +92,8 @@ namespace Outlaws.WorldShift
             art.ChamferBox(centre,new Vector3(width,height,.07f),.035f,colour);
             foreach(float side in new[]{-1f,1f})
             {
-                Vector3 face=centre+Vector3.forward*side*.039f;
+                // 6 mm proud of the .035 half-depth face (was 4 mm, which flickered at a distance); the rays stay inside the footprint.
+                Vector3 face=centre+Vector3.forward*side*.041f;
                 float radius=Mathf.Min(height*.35f,width*.18f);
                 if(world==ShiftWorld.Day)
                 {

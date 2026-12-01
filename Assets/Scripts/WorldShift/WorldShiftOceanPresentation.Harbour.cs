@@ -143,7 +143,8 @@ namespace Outlaws.WorldShift
                     for (int level = 0; level < 1 + (row + col) % 3; level++)
                         Block(g, new Vector3(col * 4.6f - 6.9f, 8f + level * 2.7f, -40f + row * 13.5f), f, r,
                             new Vector3(4.2f, 2.6f, 12.5f), ContainerPaint[(row * 3 + col + level) % ContainerPaint.Length]);
-            Block(g, new Vector3(0, 13f, 50f), f, r, new Vector3(18f, 13f, 10f), new Color(.92f, .92f, .88f));
+            // 18.4 m: the outer container stacks end at +/-9 m, so an 18 m bridge shared (and flickered on) their side faces.
+            Block(g, new Vector3(0, 13f, 50f), f, r, new Vector3(18.4f, 13f, 10f), new Color(.92f, .92f, .88f));
             for (float x = -7f; x <= 7f; x += 2.5f) lamps.Box(new Vector3(x, 16f, 44.9f), new Vector3(1.4f, .9f, .2f), new Color(1f, .85f, .6f));
             lamps.Box(new Vector3(0, 21f, 50f), Vector3.one * 1.1f, new Color(1f, .3f, .25f));
             cargoShip = new GameObject("Passing cargo ship").transform; cargoShip.SetParent(transform, false);

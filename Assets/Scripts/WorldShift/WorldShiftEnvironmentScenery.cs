@@ -150,11 +150,12 @@ namespace Outlaws.WorldShift
                     return root.InverseTransformPoint(p.Position+p.Right*across+p.Up*lift);
                 }
                 var centre=route.Sample(at);
-                Vector3 middle=root.InverseTransformPoint(centre.Position+centre.Right*(side*24f)+centre.Up*.13f);
+                // .16: at .13 the water met the roadside ground's height on the rolling desert road and flickered.
+                Vector3 middle=root.InverseTransformPoint(centre.Position+centre.Right*(side*24f)+centre.Up*.16f);
                 for(int j=0;j<40;j++)
                 {
                     float a=j*Mathf.PI/20,b=(j+1)*Mathf.PI/20;
-                    pool.Triangle(middle,Point(b,1,.13f),Point(a,1,.13f),new Color(.10f,.51f,.55f),true);
+                    pool.Triangle(middle,Point(b,1,.16f),Point(a,1,.16f),new Color(.10f,.51f,.55f),true);
                     bank.Quad(Point(a,1,.11f),Point(b,1,.11f),Point(b,1.12f,.09f),Point(a,1.12f,.09f),new Color(.54f,.61f,.36f));
                     bank.Quad(Point(a,1.12f,.09f),Point(b,1.12f,.09f),Point(b,1.30f,.045f),Point(a,1.30f,.045f),new Color(.63f,.62f,.40f));
                     if(j%3==0)

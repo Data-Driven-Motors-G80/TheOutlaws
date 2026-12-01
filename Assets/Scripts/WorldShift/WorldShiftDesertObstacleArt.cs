@@ -49,8 +49,9 @@ namespace Outlaws.WorldShift
             }
             // Bright, continuous lower edges make the full blocked width readable on approach.
             Color marker = world == ShiftWorld.Day ? WorldShiftLevelProps.SwitchColour : WorldShiftLevelProps.NightColour;
+            // The band sits 2 cm proud of the bank's face (coincident faces flicker), still inside the footprint.
             foreach (float side in new[] { -1f, 1f })
-                art.Box(new Vector3(0, h * .19f, side * (d * .5f - .04f)), new Vector3(w, h * .16f, .06f), marker);
+                art.Box(new Vector3(0, h * .19f, side * (d * .5f + .004f)), new Vector3(w, h * .16f, .03f), marker);
         }
 
         // ---------- Day/Night world blocker: a saguaro cactus stand (variation on the hoodoos) ----------
@@ -99,8 +100,9 @@ namespace Outlaws.WorldShift
                 }
             }
             Color marker = world == ShiftWorld.Day ? WorldShiftLevelProps.SwitchColour : WorldShiftLevelProps.NightColour;
+            // The band sits 2 cm proud of the bank's face (coincident faces flicker), still inside the footprint.
             foreach (float side in new[] { -1f, 1f })
-                art.Box(new Vector3(0, h * .19f, side * (d * .5f - .04f)), new Vector3(w, h * .16f, .06f), marker);
+                art.Box(new Vector3(0, h * .19f, side * (d * .5f + .004f)), new Vector3(w, h * .16f, .03f), marker);
         }
 
         /// <summary>A tall ribbed saguaro with two raised arms; arms stay inside the blocker's width.</summary>

@@ -26,7 +26,8 @@ namespace Outlaws.WorldShift
             foreach (float side in new[] { -1f, 1f })
             {
                 art.Box(new Vector3(side * (w * .5f - .09f), h * .55f, 0), new Vector3(.18f, h * .7f, depth), dark);
-                art.Box(new Vector3(side * (w * .5f - .08f), h * .55f, 0), new Vector3(.2f, h * .7f - .2f, depth - .24f), white);
+                // 1 cm proud of the dark post on both faces: a shared inner face flickered.
+                art.Box(new Vector3(side * (w * .5f - .085f), h * .55f, 0), new Vector3(.21f, h * .7f - .2f, depth - .24f), white);
             }
             // Paired panels and side rails describe the entire existing collision footprint.
             float front = -depth * .5f + .14f, back = depth * .5f - .14f;

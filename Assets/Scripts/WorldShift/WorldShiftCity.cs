@@ -157,6 +157,9 @@ namespace Outlaws.WorldShift
 
         private void Awake()
         {
+            // The chase camera sits ~13 m behind the car, so a 0.5 m near plane costs nothing visible and gives
+            // 5x the depth precision of 0.1 m: thin decals and close parallel faces stop flickering at a distance.
+            if (view != null) view.nearClipPlane = Mathf.Max(view.nearClipPlane, .5f);
             if (WorldShiftLevels.Active)
             {
                 // Every level shares this scene; the course decides the environment.

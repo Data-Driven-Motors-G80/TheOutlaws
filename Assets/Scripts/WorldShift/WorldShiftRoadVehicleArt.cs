@@ -139,7 +139,10 @@ namespace Outlaws.WorldShift
             foreach(float side in new[] {-1f,1f})
             {
                 // Side windows along whichever cabin the style uses.
-                trim.Box(new Vector3(side*1.2f,.38f,style==2?.75f:style==0?-.2f:-.5f),new Vector3(.05f,.32f,style==2?1.2f:2.0f),glass);
+                // Stand 1-3 cm proud of this style's cabin side: a flush window flickers against the paint.
+                // The box van's load box always covered its window, so it keeps none.
+                float cabin=style==0?1.15f:style==1?1.175f:style==2?1.2f:1.225f;
+                if(style!=3) trim.Box(new Vector3(side*(cabin+.012f),.38f,style==2?.75f:style==0?-.2f:-.5f),new Vector3(.04f,.32f,style==2?1.2f:2.0f),glass);
                 trim.ChamferBox(new Vector3(side*1.36f,.24f,style==2?1.4f:.9f),new Vector3(.15f,.2f,.26f),.03f,rubber);
                 foreach(float z in new[] {-1.7f,1.7f})
                 {
@@ -185,8 +188,9 @@ namespace Outlaws.WorldShift
             var warning = new WorldShiftArtMesh();
             foreach(float tip in new[] {7f, 12f, 17f})
             {
-                Chevron(warning,-.875f,1.46f,tip,3.3f,1.85f,new Color(.025f,.03f,.04f));
-                Chevron(warning,-.865f,1.29f,tip-.18f,2.95f,1.35f,Color.white);
+                // Clear of banked asphalt and of each other by a few cm, so the layers never flicker.
+                Chevron(warning,-.86f,1.46f,tip,3.3f,1.85f,new Color(.025f,.03f,.04f));
+                Chevron(warning,-.84f,1.29f,tip-.18f,2.95f,1.35f,Color.white);
             }
             Draw("Oncoming road direction warnings",warning,OwnMaterial("Road warning arrows",true));
         }

@@ -177,7 +177,7 @@ namespace Outlaws.WorldShift
             float width=3.4f, height=sequence?2f:3.4f;
             float faceHeight=sequence?2.7f:3.5f;
             Vector3 W(float x,float y,float z=0f)=>root.TransformPoint(new Vector3(x,y,z));
-            Box(root,"Sign post",W(0,1.25f),root.rotation,new Vector3(.12f,2.5f,.12f),dark);
+            Box(root,"Sign post",W(0,1.25f),root.rotation,new Vector3(.12f,2.5f,.1f),dark); // thinner than the border: no shared faces
             Box(root,"Sign border",W(0,faceHeight),root.rotation,new Vector3(width+.12f,height+.12f,.12f),white);
             Box(root,"Sign dark face",W(0,faceHeight,-.075f),root.rotation,new Vector3(width,height,.04f),dark);
             // World-space UI reuses the same sun/moon artwork as the HUD, without text or input.
