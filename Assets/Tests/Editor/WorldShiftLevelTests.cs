@@ -13,10 +13,14 @@ using UnityEngine.UI;
 
 public sealed partial class WorldShiftLevelTests
 {
-    private const int DesertLevel = 5, OceanLevel = 2;
+    private const int DesertLevel = 5;
+    private static int OceanLevel => Array.IndexOf((Array)Levels.GetField("Environments", Flags).GetValue(null),
+        Enum.Parse(TypeFor("ShiftLevel"), "Ocean"));
     private const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
     private const string BeatenKey = "WorldShift.Levels.HighestBeaten", UnlockAllKey = "WorldShift.Levels.UnlockAll";
-    private int savedBeaten, savedUnlockAll;
+    private const string BeatenMaskKey = "WorldShift.Levels.BeatenMask", ProgressOrderKey = "WorldShift.Levels.OrderVersion",
+        MountainDronesKey = "WorldShift.Levels.MountainDronesDown";
+    private int savedBeaten, savedUnlockAll, savedMask, savedProgressOrder, savedMountainDrones;
     private readonly List<(string sheet, string name, Dictionary<string, object> data)> analytics = new List<(string, string, Dictionary<string, object>)>();
 
     private static Type TypeFor(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Outlaws.WorldShift." + name)).First(t => t != null);
@@ -52,6 +56,9 @@ public sealed partial class WorldShiftLevelTests
     {
         savedBeaten = PlayerPrefs.GetInt(BeatenKey, -1);
         savedUnlockAll = PlayerPrefs.GetInt(UnlockAllKey, 0);
+        savedMask = PlayerPrefs.GetInt(BeatenMaskKey, int.MinValue);
+        savedProgressOrder = PlayerPrefs.GetInt(ProgressOrderKey, int.MinValue);
+        savedMountainDrones = PlayerPrefs.GetInt(MountainDronesKey, int.MinValue);
         analytics.Clear();
         Action<string, string, Dictionary<string, object>> sink = (sheet, name, data) => analytics.Add((sheet, name, data));
         TypeFor("WorldShiftLevelAnalytics").GetField("Sink", Flags).SetValue(null, sink);
@@ -65,7 +72,15 @@ public sealed partial class WorldShiftLevelTests
         Static(Levels, "Leave");
         PlayerPrefs.SetInt(BeatenKey, savedBeaten);
         PlayerPrefs.SetInt(UnlockAllKey, savedUnlockAll);
+        RestoreProgressPreference(BeatenMaskKey, savedMask);
+        RestoreProgressPreference(ProgressOrderKey, savedProgressOrder);
+        RestoreProgressPreference(MountainDronesKey, savedMountainDrones);
         PlayerPrefs.Save();
+    }
+
+    private static void RestoreProgressPreference(string key, int value)
+    {
+        if (value == int.MinValue) PlayerPrefs.DeleteKey(key); else PlayerPrefs.SetInt(key, value);
     }
 
     // Call after EnterPlayMode (nested enumerators cannot enter play mode), then wait two frames.
@@ -107,7 +122,7 @@ public sealed partial class WorldShiftLevelTests
         for (int level = 0; level < 6; level++)
         {
             object course = Static(builder, "For", level);
-            string[] expected = { "City", "City", "Ocean", "Mountain", "Snow", "Desert" };
+            string[] expected = { "City", "City", "Mountain", "Ocean", "Snow", "Desert" };
             Assert.That(Field(course, "Environment").ToString(), Is.EqualTo(expected[level]), "Course order must match level select.");
             var ramps = ((Array)Field(course, "Ramps")).Cast<object>().ToArray();
             var hazards = ((Array)Field(course, "Hazards")).Cast<object>().ToArray();

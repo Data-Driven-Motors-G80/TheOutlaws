@@ -41,7 +41,7 @@ namespace Outlaws.WorldShift
         public float IntroClock { get; private set; }
         public const float IntroDuration = 5.5f;
         public string Status => DisplayHealth==0 ? "HELICOPTER DOWN"
-            : active!=null && active.Kind==OceanAirAttackKind.MissileCurtain ? "NIGHT: FREEZE"
+            : active!=null && active.Kind==OceanAirAttackKind.MissileCurtain ? (active.Landed ? "DEBRIS: SOLID" : "NIGHT: FREEZE")
             : active!=null && active.Kind==OceanAirAttackKind.ClusterSalvo ? "LAST STAND" : "HELI " + DisplayHealth + " / " + MaximumHealth;
         private sealed class PointImpact
         {

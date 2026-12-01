@@ -15,7 +15,6 @@ namespace Outlaws.WorldShift
         private static readonly Color Cream = WorldShiftUiStyle.Cream;
         private static readonly Color Gold = WorldShiftUiStyle.Gold;
         private RectTransform levels;
-        private GameObject testBadge;
 
         private void Awake()
         {
@@ -49,7 +48,6 @@ namespace Outlaws.WorldShift
             {
                 var old = levels.GetChild(i).gameObject; old.SetActive(false); Destroy(old);
             }
-            testBadge.SetActive(WorldShiftLevels.UnlockAll);
             completedLabel.text = WorldShiftLevels.BeatenCount.ToString("00") + " / 06";
             GameObject first = null;
             bool firstUnbeaten = false;

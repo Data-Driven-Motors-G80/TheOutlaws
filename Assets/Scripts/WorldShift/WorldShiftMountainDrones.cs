@@ -11,7 +11,7 @@ namespace Outlaws.WorldShift
     /// lane. Night freezes bombs and drones alike; a landed bomb leaves solid rubble.
     /// The difficulty is intentionally light so Mountain stays medium.
     /// </summary>
-    public sealed class WorldShiftMountainDrones : MonoBehaviour
+    public sealed partial class WorldShiftMountainDrones : MonoBehaviour
     {
         public const int MaximumHealth = 5;
         public const float RocketFlightSeconds = 1.35f;

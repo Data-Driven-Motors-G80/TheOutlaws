@@ -12,13 +12,15 @@ namespace Outlaws.WorldShift
         // Every level runs in the shared City scene; the course
         // sets the environment, so new levels need no new scene.
         public static readonly ShiftLevel[] Environments =
-            { ShiftLevel.Tutorial, ShiftLevel.City, ShiftLevel.Ocean, ShiftLevel.Mountain, ShiftLevel.Snow, ShiftLevel.Desert };
+            { ShiftLevel.Tutorial, ShiftLevel.City, ShiftLevel.Mountain, ShiftLevel.Ocean, ShiftLevel.Snow, ShiftLevel.Desert };
         public static int Count => Environments.Length;
         public const string LevelScene = "City_WorldShift";
         private const string BeatenKey = "WorldShift.Levels.HighestBeaten";
         private const string UnlockAllKey = "WorldShift.Levels.UnlockAll";
         // Bit per level: levels can be played in any order, so "highest beaten" alone cannot say which are done.
         private const string BeatenMaskKey = "WorldShift.Levels.BeatenMask";
+        private const string ProgressOrderKey = "WorldShift.Levels.OrderVersion";
+        private const int CurrentProgressOrder = 1;
         // Set when Mountain is finished with all five police drones shot down (the clean-getaway ending).
         private const string MountainDronesKey = "WorldShift.Levels.MountainDronesDown";
         public static bool MountainDronesDown => PlayerPrefs.GetInt(MountainDronesKey, 0) == 1;
@@ -61,8 +63,8 @@ namespace Outlaws.WorldShift
 
         /// <summary>
         /// Shown on each level card so players know what they are picking (playtest feedback: Snow and Desert
-        /// were a surprise). Set from obstacle density: City ~10/km, Ocean ~12/km, Mountain ~19/km (medium-hard),
-        /// Snow (with ice) and Desert ~26/km. Update when a level is retuned.
+        /// were a surprise). City introduces the mechanics; Mountain and Ocean add environmental/boss challenges,
+        /// followed by the Hard Snow and Desert courses. Update when a level is retuned.
         /// </summary>
         public static LevelDifficulty Difficulty(int level)
         {
@@ -74,10 +76,25 @@ namespace Outlaws.WorldShift
                 default: return LevelDifficulty.Tutorial;
             }
         }
-        public static int HighestBeaten => PlayerPrefs.GetInt(BeatenKey, -1);
-        // Older saves only stored the highest level beaten in order; treat everything up to it as beaten.
-        private static int BeatenMask => PlayerPrefs.HasKey(BeatenMaskKey) ? PlayerPrefs.GetInt(BeatenMaskKey)
-            : HighestBeaten < 0 ? 0 : (1 << (Mathf.Min(HighestBeaten, Count - 1) + 1)) - 1;
+        public static int HighestBeaten { get { EnsureProgressOrder(); return PlayerPrefs.GetInt(BeatenKey, -1); } }
+        private static int BeatenMask { get { EnsureProgressOrder(); return PlayerPrefs.GetInt(BeatenMaskKey, 0); } }
+
+        // Previous releases stored slot 2 as Ocean and slot 3 as Mountain. Move those completion bits
+        // once, so a finished environment keeps its stamp after the menu/Next order changes.
+        private static void EnsureProgressOrder()
+        {
+            if (PlayerPrefs.GetInt(ProgressOrderKey, 0) >= CurrentProgressOrder) return;
+            int highest = PlayerPrefs.GetInt(BeatenKey, -1);
+            int oldMask = PlayerPrefs.HasKey(BeatenMaskKey) ? PlayerPrefs.GetInt(BeatenMaskKey)
+                : highest < 0 ? 0 : (1 << (Mathf.Min(highest, Count - 1) + 1)) - 1;
+            int mask = ((oldMask & ~12) | ((oldMask & 4) << 1) | ((oldMask & 8) >> 1)) & ((1 << Count) - 1);
+            highest = -1;
+            for (int level = 0; level < Count; level++) if ((mask & (1 << level)) != 0) highest = level;
+            PlayerPrefs.SetInt(BeatenMaskKey, mask);
+            PlayerPrefs.SetInt(BeatenKey, highest);
+            PlayerPrefs.SetInt(ProgressOrderKey, CurrentProgressOrder);
+            PlayerPrefs.Save();
+        }
         public static bool IsBeaten(int level) => level >= 0 && level < Count && (BeatenMask & (1 << level)) != 0;
         public static int BeatenCount { get { int n = 0; for (int i = 0; i < Count; i++) if (IsBeaten(i)) n++; return n; } }
         /// <summary>Every level is open from the start (Drew, 2026-11-23); nothing waits on finishing another level.</summary>
@@ -104,14 +121,18 @@ namespace Outlaws.WorldShift
             }
         }
 
-        public static void ResetProgress() { PlayerPrefs.DeleteKey(BeatenKey); PlayerPrefs.DeleteKey(BeatenMaskKey); PlayerPrefs.DeleteKey(MountainDronesKey); PlayerPrefs.Save(); }
+        public static void ResetProgress()
+        {
+            PlayerPrefs.DeleteKey(BeatenKey); PlayerPrefs.DeleteKey(BeatenMaskKey); PlayerPrefs.DeleteKey(MountainDronesKey);
+            PlayerPrefs.SetInt(ProgressOrderKey, CurrentProgressOrder); PlayerPrefs.Save();
+        }
 
         public static bool Play(int level, string from = "menu")
         {
             if (!IsUnlocked(level) || !BeginTransition()) return false;
             WorldShiftLevelAnalytics.EndAttempt(from == "retry" ? "retry" : "left");
             Current = level;
-            StartWithStory = (level == 1 || level == 2) && from != "retry";
+            StartWithStory = (Environments[level] == ShiftLevel.City || Environments[level] == ShiftLevel.Ocean || Environments[level] == ShiftLevel.Mountain) && from != "retry";
             Attempt++;
             WorldShiftLevelAnalytics.PendingStart = from;
             Time.timeScale = 1f;

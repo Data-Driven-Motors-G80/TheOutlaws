@@ -20,7 +20,7 @@ public sealed partial class WorldShiftLevelTests
         yield return new EnterPlayMode();
         PlayerPrefs.SetInt(UnlockAllKey, 1);
         Static(Levels, "Menu"); yield return WaitForNavigation();
-        string[] environments = { "City", "City", "Ocean", "Mountain", "Snow", "Desert" };
+        string[] environments = { "City", "City", "Mountain", "Ocean", "Snow", "Desert" };
         Vector3[] playerShape=null,policeShape=null;
         Color[] playerPaint=null,policePaint=null;
         for (int level = 0; level < environments.Length; level++)
@@ -147,6 +147,46 @@ public sealed partial class WorldShiftLevelTests
         Assert.That(StaticGet(Levels, "HighestBeaten"), Is.EqualTo(0), "Unlock All does not change saved progress.");
     }
 
+    [Test]
+    public void ReorderedCampaignPreservesCompletedEnvironmentsOnce()
+    {
+        Assert.That(((Array)Levels.GetField("Environments", Flags).GetValue(null)).Cast<object>().Select(e=>e.ToString()),
+            Is.EqualTo(new[]{"Tutorial","City","Mountain","Ocean","Snow","Desert"}));
+        for (int oldMask=0; oldMask<64; oldMask++)
+        {
+            PlayerPrefs.SetInt(BeatenMaskKey,oldMask);PlayerPrefs.SetInt(BeatenKey,5);
+            PlayerPrefs.DeleteKey(ProgressOrderKey);PlayerPrefs.SetInt(MountainDronesKey,1);
+            int highest=-1;
+            for (int level=0;level<6;level++)
+            {
+                int oldSlot=level==2?3:level==3?2:level;
+                bool completed=(oldMask&(1<<oldSlot))!=0;
+                Assert.That(Static(Levels,"IsBeaten",level),Is.EqualTo(completed),"Old mask "+oldMask+", new slot "+level);
+                if(completed) highest=level;
+            }
+            Assert.That(StaticGet(Levels,"HighestBeaten"),Is.EqualTo(highest));
+            int migrated=PlayerPrefs.GetInt(BeatenMaskKey);
+            Assert.That(StaticGet(Levels,"BeatenCount"),Is.EqualTo(Convert.ToString(oldMask,2).Count(c=>c=='1')));
+            Assert.That(PlayerPrefs.GetInt(BeatenMaskKey),Is.EqualTo(migrated),"Reading progress never swaps it a second time.");
+            Assert.That(StaticGet(Levels,"MountainDronesDown"),Is.True,"The environment-specific achievement survives.");
+        }
+        Static(Levels,"ResetProgress");Static(Levels,"Complete",2);
+        Assert.That(Static(Levels,"IsBeaten",2),Is.True,"New Mountain completion stays in its new slot.");
+        Assert.That(Static(Levels,"IsBeaten",3),Is.False);
+    }
+
+    [Test]
+    public void ReorderedCampaignMigratesLegacyHighestBeatenSave()
+    {
+        PlayerPrefs.DeleteKey(BeatenMaskKey);PlayerPrefs.DeleteKey(ProgressOrderKey);PlayerPrefs.SetInt(BeatenKey,2);
+        Assert.That(Static(Levels,"IsBeaten",0),Is.True);
+        Assert.That(Static(Levels,"IsBeaten",1),Is.True);
+        Assert.That(Static(Levels,"IsBeaten",2),Is.False,"Old third level was Ocean, not Mountain.");
+        Assert.That(Static(Levels,"IsBeaten",3),Is.True);
+        Assert.That(StaticGet(Levels,"HighestBeaten"),Is.EqualTo(3));
+        Assert.That(StaticGet(Levels,"BeatenCount"),Is.EqualTo(3));
+    }
+
     [UnityTest]
     public IEnumerator HomeShowsSixOpenLevelsWithNoLocks()
     {
@@ -180,9 +220,9 @@ public sealed partial class WorldShiftLevelTests
         ClickButton(VisibleButton("Level 0"));yield return WaitForNavigation();
         for(int level=0;level<6;level++)
         {
-            Assert.That(Get(Find("WorldShiftCity"),"StoryActive"),Is.EqualTo(level==1||level==2),"City and Ocean have skippable introductions.");
+            Assert.That(Get(Find("WorldShiftCity"),"StoryActive"),Is.EqualTo(level==1||level==OceanLevel||level==MountainLevel),"City, Mountain and Ocean have skippable introductions.");
             var game=Started();Assert.That(Get(game,"LevelIndex"),Is.EqualTo(level));
-            string[] expected = { "City", "City", "Ocean", "Mountain", "Snow", "Desert" };
+            string[] expected = { "City", "City", "Mountain", "Ocean", "Snow", "Desert" };
             Assert.That(Get(game,"Environment").ToString(),Is.EqualTo(expected[level]));
             Assert.That(Get(Get(game,"Escape"),"IsFinale"),Is.EqualTo(level==DesertLevel),"Only Desert ends the campaign.");
             Assert.That(Get(game,"State").ToString(),Is.EqualTo("Running"));
@@ -287,7 +327,7 @@ public sealed partial class WorldShiftLevelTests
         Assert.That(Get(Find("WorldShiftCity"),"StoryActive"),Is.True);
         Static(Levels,"Menu");yield return WaitForNavigation();
         Assert.That(GameObject.Find("City opening story"),Is.Null,"Leaving the scene cleans up the whole comic.");
-        StartLevel(2);yield return WaitForNavigation();
+        StartLevel(OceanLevel);yield return WaitForNavigation();
         Assert.That(Get(Find("WorldShiftCity"),"StoryActive"),Is.True);
         Assert.That(GameObject.Find("City opening story"),Is.Null,"Ocean uses its own fly-in, not the City comic.");
     }

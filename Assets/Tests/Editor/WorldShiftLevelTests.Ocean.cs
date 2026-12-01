@@ -14,6 +14,51 @@ using UnityEngine.UI;
 public sealed partial class WorldShiftLevelTests
 {
     [UnityTest]
+    public IEnumerator OceanMechanicCardsAreReadableAndShowBeforeTheFirstJump()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/WorldShift_Menu.unity");yield return new EnterPlayMode();
+        ClearShownHints();StartLevel(OceanLevel);yield return WaitForNavigation();var game=Started();
+        var hud=Find("WorldShiftLevelHud");hud.enabled=false;var boss=Get(game,"OceanBoss");
+        Pose(game,10f,0f);Call(hud,"Refresh");
+        Assert.That(Get(hud,"HintText"),Is.EqualTo("DAY: ROCKETS AUTO-FIRE\nNIGHT: FREEZE MISSILES"));
+        Assert.That(GameObject.Find("Air pursuit hint"),Is.Null,"Replace the tiny permanent strip with readable cards.");
+        hud.GetType().GetField("hintElapsed",Flags).SetValue(hud,.5f);Call(hud,"Refresh");
+        Call(game,"UpdateCamera",true);Capture("ocean-readable-rocket-hint");
+        Canvas.ForceUpdateCanvases();var label=(TMPro.TMP_Text)Field(hud,"hintLabel");label.ForceMeshUpdate();
+        Assert.That(label.fontSize,Is.GreaterThanOrEqualTo(26f));Assert.That(label.isTextOverflowing,Is.False,"Card text bounds "+label.rectTransform.rect+", font "+label.fontSize);
+        hud.GetType().GetField("hintElapsed",Flags).SetValue(hud,3.3f);Call(hud,"Refresh");
+        Pose(game,70f,0f);Call(boss,"Step",.05f,59f,61f,0f,0f);Call(hud,"Refresh");
+        Assert.That(Get(hud,"HintText"),Is.EqualTo("NIGHT: FREEZE INCOMING MISSILES\nLANDED DEBRIS STILL HURTS"));
+        hud.GetType().GetField("hintElapsed",Flags).SetValue(hud,3.3f);Call(hud,"Refresh");
+        var course=Get(game,"Course");var targets=(float[])Field(course,"AirStrikeTargets");var curtains=(bool[])Field(course,"AirStrikeCurtains");
+        float curtain=targets[Array.IndexOf(curtains,true)];Call(boss,"Restore",0f);Call(game,"ApplyWorld",World("Day"));
+        Call(boss,"Step",.05f,curtain-91f,curtain-89f,0f,0f);
+        Assert.That(Get(boss,"Status"),Is.EqualTo("NIGHT: FREEZE"));
+        Call(boss,"Step",4f,curtain-89f,curtain-88f,0f,0f);
+        Assert.That(Get(boss,"Status"),Is.EqualTo("DEBRIS: SOLID"),"Landed obstacles cannot be made safe by freezing.");
+        var first=((Array)Field(course,"Ramps")).GetValue(0);float approach=(float)Field(first,"Ramp")-40f;
+        Pose(game,approach,0f);Call(game,"ApplyWorld",World("Echo"));Call(hud,"Refresh");
+        Assert.That(Get(hud,"HintText"),Is.EqualTo("DOLPHINS MOVE IN DAY\nSWITCH TO NIGHT TO FREEZE"));
+        Assert.That((float)Get(game,"Distance"),Is.LessThan((float)Field(first,"Takeoff")));
+        hud.GetType().GetField("hintElapsed",Flags).SetValue(hud,.5f);Call(hud,"Refresh");
+        Call(game,"UpdateCamera",true);Capture("ocean-dolphin-before-takeoff");
+        hud.GetType().GetField("hintElapsed",Flags).SetValue(hud,3.3f);Call(hud,"Refresh");
+        var collection=Get(game,"Collection");var items=(Vector2[])Field(collection,"Items");
+        for(int i=0;i<6;i++)Call(collection,"Step",items[i].x-1f,items[i].x+1f,items[i].y,items[i].y,true);
+        Call(boss,"Step",.01f,approach,approach+.01f,0f,0f); // Launch the final homing rocket.
+        Call(boss,"Step",1.4f,approach+.01f,approach+.1f,0f,0f);Call(hud,"Refresh");
+        Assert.That(Get(hud,"HintText"),Is.EqualTo("HELICOPTER DOWN\nREACH THE FERRY"));
+        // Die before this kill is banked; the defeat hint must not survive a restored helicopter.
+        Call(game,"ApplyWorld",World("Day"));Call(game,"Fail","AIR STRIKE");Call(hud,"Refresh");
+        Assert.That(((GameObject)Field(hud,"oceanFailureHintCard")).activeInHierarchy,Is.True);
+        Canvas.ForceUpdateCanvases();var retryHint=(TMPro.TMP_Text)Field(hud,"failureHint");retryHint.ForceMeshUpdate();
+        Assert.That(retryHint.fontSize,Is.GreaterThanOrEqualTo(26f));Assert.That(retryHint.isTextOverflowing,Is.False);
+        Call(game,"UpdateCamera",true);Capture("ocean-readable-retry-hint");
+        Call(game,"RetryCheckpoint");Pose(game,10f,0f);Call(hud,"Refresh");
+        Assert.That(Get(hud,"HintVisible"),Is.False,"Checkpoint retries do not repeat already displayed lessons.");
+    }
+
+    [UnityTest]
     public IEnumerator OceanNightProgressionHasReachableCentreAndTrafficExits()
     {
         EditorSceneManager.OpenScene("Assets/Scenes/WorldShift_Menu.unity");yield return new EnterPlayMode();

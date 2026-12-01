@@ -312,7 +312,7 @@ namespace Outlaws.WorldShift
             if (!StoryActive) return;
             StoryActive = false;
             storyFinishedFrame = Time.frameCount;
-            if(OceanBoss!=null) UpdateCamera(true);
+            if(OceanBoss!=null || MountainDrones!=null) UpdateCamera(true);
             BeginRun();
         }
 

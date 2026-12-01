@@ -44,9 +44,7 @@ namespace Outlaws.WorldShift
                 lastCollection=game.Collection.Count;
                 helicopterHealth=new Image[WorldShiftOceanHelicopter.MaximumHealth];
                 for(int i=0;i<helicopterHealth.Length;i++) helicopterHealth[i]=WorldShiftMenu.Panel(oceanCounter,"Helicopter armour "+i,new Vector2(.09f+i*(.82f/helicopterHealth.Length),.04f),new Vector2(.09f+(i+.86f)*(.82f/helicopterHealth.Length),.13f),WorldShiftLevelProps.CollectionColour).GetComponent<Image>();
-                var help=WorldShiftMenu.Panel(oceanCounter,"Air pursuit hint",new Vector2(-.22f,-.72f),new Vector2(1.22f,-.12f),panel);Round(help,panel);
-                var hint=WorldShiftMenu.Label(help,"DAY: AMMO > AUTO FIRE   /   NIGHT: FREEZE",.02f,0,.98f,1,13);
-                hint.alignment=TMPro.TextAlignmentOptions.Center; hint.color=new Color(.85f,.93f,1f);
+                // Short, larger one-time cards teach the mechanics below this health badge.
             }
         }
 

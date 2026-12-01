@@ -21,7 +21,7 @@ namespace Outlaws.WorldShift
             }
         }
         private readonly StrikeView[] strikeViews=new StrikeView[3];
-        private Material fireMaterial, hitMaterial, trailMaterial;
+        private Material fireMaterial, hitMaterial, trailMaterial, debrisMaterial, debrisEdgeMaterial;
         private AudioClip hitClip, lockClip;
         private Vector3 launcherRest;
         private Transform playerExhaust;
@@ -63,6 +63,8 @@ namespace Outlaws.WorldShift
             fireMaterial=Mat("Rocket exhaust and blast",new Color(1f,.46f,.07f),1);
             hitMaterial=Mat("Aircraft impact sparks",new Color(1f,.88f,.4f),1);
             trailMaterial=Mat("Missile smoke trail",new Color(.72f,.76f,.78f),.25f);
+            debrisMaterial=Mat("Readable scorched missile metal",Color.white,.4f);
+            debrisEdgeMaterial=Mat("Hot solid debris edges",Color.white,.85f);
             playerExhaust=EffectRock("Player missile hot exhaust",rocket,fireMaterial);
             playerExhaust.localPosition=Vector3.back*1.05f;
             for(int i=0;i<playerTrail.Length;i++)
@@ -119,9 +121,7 @@ namespace Outlaws.WorldShift
             }
             view.EscapeLane=MeshObject("Final salvo open lane",escape,view.Root,Mat("Safe lane arrows "+index,new Color(.15f,1f,.65f),.9f));
             view.Beam=Box("Police targeting beam",view.Root,Vector3.one,Color.white,view.Warning);
-            var rubble=new WorldShiftArtMesh();
-            for(int i=0;i<7;i++) rubble.ChamferBox(new Vector3((i%2-.5f)*1.2f,.4f,i-3),new Vector3(1.5f,.8f,1.15f),.2f,new Color(.09f,.12f,.15f));
-            view.Wreck=MeshObject("Solid blast debris",rubble,view.Root,finish);
+            view.Wreck=BuildBlastDebris("Solid blast debris",view.Root,3f,8f,false);
             var scar=new WorldShiftArtMesh();scar.Box(Vector3.zero,new Vector3(3,.025f,8),new Color(.06f,.07f,.08f));
             view.Scorch=MeshObject("Scorched footprint",scar,view.Root,finish);
             var ring=new WorldShiftArtMesh();ring.Ring(1,.12f,Color.white);
@@ -136,14 +136,10 @@ namespace Outlaws.WorldShift
             }
             square.Beam(new Vector3(-.5f,0,-.5f),new Vector3(.5f,0,.5f),.07f,.035f,Color.white);
             square.Beam(new Vector3(-.5f,0,.5f),new Vector3(.5f,0,-.5f),.07f,.035f,Color.white);
-            var pointRubble=new WorldShiftArtMesh();
-            pointRubble.Box(Vector3.zero,new Vector3(1.8f,.035f,1.8f),new Color(.07f,.09f,.11f));
-            pointRubble.ChamferBox(new Vector3(-.32f,.24f,.15f),new Vector3(.8f,.48f,1.1f),.13f,new Color(.16f,.19f,.22f));
-            pointRubble.ChamferBox(new Vector3(.38f,.16f,-.3f),new Vector3(.65f,.32f,.65f),.12f,new Color(.25f,.15f,.1f));
             for(int i=0;i<view.Missile.Length;i++)
             {
                 view.PointMarker[i]=MeshObject("Point strike square "+i,square,view.Root,view.Warning);
-                view.PointWreck[i]=MeshObject("Point strike debris "+i,pointRubble,view.Root,finish);
+                view.PointWreck[i]=BuildBlastDebris("Point strike debris "+i,view.Root,PointHalfSize*2f,PointHalfSize*2f,true);
                 var missile=new WorldShiftArtMesh();
                 missile.ChamferBox(Vector3.zero,new Vector3(.42f,.42f,1.9f),.13f,new Color(.8f,.84f,.87f));
                 missile.ChamferBox(new Vector3(0,0,.95f),new Vector3(.3f,.3f,.5f),.12f,new Color(.95f,.3f,.08f));
@@ -161,6 +157,46 @@ namespace Outlaws.WorldShift
                     new Vector3(3.05f,1.8f,StrikeHalfDepth*2f),ShiftWorld.Day,ShiftLevel.Ocean);
             view.Root.gameObject.SetActive(false);return view;
         }
+        private Transform BuildBlastDebris(string name,Transform parent,float width,float depth,bool compact)
+        {
+            // Keep every visible edge inside the existing footprint. The raised, pale torn metal
+            // and steady hot rim stay solid-looking in both worlds, unlike a frozen blue warning.
+            var body=new WorldShiftArtMesh();var edges=new WorldShiftArtMesh();
+            Color charred=new Color(.07f,.085f,.10f),metal=new Color(.54f,.58f,.59f);
+            Color hot=new Color(1f,.28f,.065f),cut=new Color(1f,.82f,.55f);
+            body.Box(Vector3.zero,new Vector3(width,.045f,depth),charred);
+            float halfX=width*.5f,halfZ=depth*.5f;
+            foreach(float side in new[]{-1f,1f})
+            {
+                // A low dark lip keeps the orange edge readable against the sunlit sea/road.
+                body.Box(new Vector3(side*(halfX-.08f),.08f,0),new Vector3(.16f,.16f,depth),charred);
+                body.Box(new Vector3(0,.08f,side*(halfZ-.08f)),new Vector3(width,.16f,.16f),charred);
+                edges.Box(new Vector3(side*(halfX-.08f),.17f,0),new Vector3(.09f,.035f,depth-.16f),hot);
+                edges.Box(new Vector3(0,.17f,side*(halfZ-.08f)),new Vector3(width-.16f,.035f,.09f),hot);
+            }
+            int count=compact?2:7;
+            for(int i=0;i<count;i++)
+            {
+                float x=compact?(i==0?-.30f:.35f):(i%2==0?-.53f:.53f);
+                float z=compact?(i==0?.18f:-.30f):i-3f;
+                float h=i%2==0?.9f:.62f,w=compact?.76f:1.35f,d=compact?.91f:1.06f;
+                var top=new Vector3(x,h,z);
+                body.ChamferBox(new Vector3(x,h*.5f,z),new Vector3(w,h,d),.13f,
+                    i%2==0?metal:new Color(.35f,.29f,.24f));
+                edges.Beam(top+new Vector3(-w*.35f,-.04f,-d*.44f),
+                    top+new Vector3(w*.35f,-.04f,-d*.44f),.06f,.04f,cut);
+                edges.Beam(new Vector3(x-w*.3f,.22f,z-d*.47f),
+                    new Vector3(x+w*.27f,h*.7f,z-d*.47f),.045f,.025f,hot);
+            }
+            // A broken missile fin gives the pile a recognizable silhouette, without smoke hiding it.
+            body.Triangle(new Vector3(-.22f,.3f,-.16f),new Vector3(.10f,1.06f,.18f),
+                new Vector3(.38f,.28f,.18f),metal,true);
+            edges.Beam(new Vector3(-.22f,.3f,-.16f),new Vector3(.10f,1.06f,.18f),.055f,.035f,cut);
+            var wreck=MeshObject(name,body,parent,debrisMaterial);
+            MeshObject("Solid hot rim and broken metal edges",edges,wreck,debrisEdgeMaterial);
+            return wreck;
+        }
+
         private static Vector3 MissilePoint(Vector3 origin,float t,Vector3 destination)
             => Vector3.Lerp(origin,destination,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*4);
 
@@ -234,7 +270,7 @@ namespace Outlaws.WorldShift
                 barrier.transform.SetPositionAndRotation(edge.Position+edge.Right*x,facing);
             }
             bool points=strike.IsPointSalvo;
-            view.Marker.gameObject.SetActive(!points);
+            view.Marker.gameObject.SetActive(!points&&!strike.Landed);
             for(int i=0;i<view.PointMarker.Length;i++)
             {
                 view.PointMarker[i].gameObject.SetActive(points && i<strike.MissileCount);
@@ -312,6 +348,7 @@ namespace Outlaws.WorldShift
                 var sample=game.Route.Sample(point.Distance);
                 Quaternion rotation=Quaternion.LookRotation(sample.Forward,sample.Up);
                 Vector3 dest=sample.Position+sample.Right*point.Lateral+sample.Up*.1f;
+                view.PointMarker[i].gameObject.SetActive(!point.Landed);
                 view.PointMarker[i].SetPositionAndRotation(dest,rotation);
                 view.PointWreck[i].gameObject.SetActive(point.Landed);
                 view.PointWreck[i].SetPositionAndRotation(dest-sample.Up*.03f,rotation);

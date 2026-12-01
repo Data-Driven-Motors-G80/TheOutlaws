@@ -1,8 +1,8 @@
-# Level 2 Ocean — optional helicopter pursuit
+# Level 3 Ocean — optional helicopter pursuit
 
 Five sections, one-hit collisions and four saved landing checkpoints remain. An
 additional save at 460 m, before the first ramp, lets players retry the first jump
-without replaying the opening. Ocean still ends with the ferry escape; Mountain
+without replaying the opening. Ocean still ends with the ferry escape; Snow
 is the next destination in the current level order. Existing scenery, traffic and
 world-switch mechanics are preserved; dry approaches are longer to reserve safe
 helicopter strike pockets.
@@ -288,3 +288,18 @@ no colliders and no simulation/progress changes. It restores hidden driving
 renderers/world-space signs and releases stage meshes, materials and audio on
 scene exit. Training finishes with readiness copy; the other environments have
 themed closing-passage escapes.
+
+## Readable mechanic hints
+
+The campaign now runs Training, City, Mountain, Ocean, Snow, Desert. Completion
+stamps follow their environments when the old Ocean/Mountain save slots migrate.
+Ocean retains its skippable helicopter/rocket introduction at the new menu slot.
+
+Ocean reuses Mountain's dark, bordered one-time cards: rockets auto-fire in Day;
+Night freezes incoming missiles, but landed debris remains solid; dolphins move
+in Day and freeze in Night (shown before the first ramp). A defeat confirmation
+points toward the ferry. Each card uses two short lines at 26-30 reference pixels
+for 3.2 seconds, above the driving area, without stopping play or repeating on a
+checkpoint retry. The old 13-pixel permanent instruction strip is removed.
+Death hints also have a dark backing and cream text, readable against the bright
+sea. A landed curtain says DEBRIS: SOLID rather than advising a late freeze.

@@ -8,7 +8,7 @@ namespace Outlaws.WorldShift
     {
         // A game moment, not a menu: one stamped word with an icon, a thin retry underline, and
         // police-light (or dark) vignette at the screen edges. Ocean mechanic hints get reading time.
-        private GameObject failurePanel;
+        private GameObject failurePanel, oceanFailureHintCard;
         private TMP_Text failureTitle, failureHint;
         private Image failureIcon, retryFill, failureVignette;
         private RectTransform failureStamp;
@@ -21,7 +21,7 @@ namespace Outlaws.WorldShift
         {
             bool coast=game.Environment==ShiftLevel.Ocean;
             Color titleColour=coast ? new Color(.96f,.18f,.12f) : Cream;
-            Color hintColour=coast ? new Color(1f,.68f,.12f) : Cream;
+            Color hintColour=Cream;
             var panel = WorldShiftMenu.Panel(parent, "Checkpoint retry notice", Vector2.zero, Vector2.one, Color.clear);
             failurePanel = panel.gameObject;
             var group = panel.gameObject.AddComponent<CanvasGroup>();
@@ -43,9 +43,18 @@ namespace Outlaws.WorldShift
                 new Color(1f, 1f, 1f, .18f));
             Round(track, new Color(1f, 1f, 1f, .18f));
             retryFill = WorldShiftMenu.Panel(track, "Retry progress", Vector2.zero, Vector2.one, Cream).GetComponent<Image>();
-            failureHint = PauseLabel(panel, "", .15f, .51f, .85f, .65f, 27, hintColour, FontStyles.Bold);
+            if (coast)
+            {
+                var hintCard = WorldShiftMenu.Panel(panel, "Ocean retry hint card", new Vector2(.22f,.575f), new Vector2(.78f,.575f), Color.clear);
+                hintCard.sizeDelta = new Vector2(0f,110f);
+                CardChrome(hintCard, shadowSpread:4f, shadowDrop:9f);
+                oceanFailureHintCard = hintCard.gameObject;
+                failureHint = PauseLabel(hintCard, "", .04f,.08f,.96f,.92f,30,Cream,FontStyles.Bold);
+                failureHint.enableAutoSizing = true; failureHint.fontSizeMin = 26f; failureHint.fontSizeMax = 30f;
+            }
+            else failureHint = PauseLabel(panel, "", .15f, .51f, .85f, .65f, 27, hintColour, FontStyles.Bold);
             failureHint.alignment = TextAlignmentOptions.Center;
-            failureHint.outlineWidth = coast ? .25f : .18f;
+            failureHint.outlineWidth = coast ? .08f : .18f;
             failureHint.outlineColor = new Color32(10,14,20,coast ? (byte)255 : (byte)240);
             failurePanel.SetActive(false);
         }
@@ -64,6 +73,7 @@ namespace Outlaws.WorldShift
                 : game.FailureReason == "DRONE BOMB"
                     ? "NIGHT: FREEZE FALLING ROCKS\nCRATES: SHOOT DRONES" : "";
             failureHint.gameObject.SetActive(failureHint.text.Length > 0);
+            if (oceanFailureHintCard != null) oceanFailureHintCard.SetActive(failureHint.text.Length > 0);
             bool busted = game.Capturing && !game.MissedRequiredItem;
             failureTitle.text = game.MissedRequiredItem ? "MISSED DIAMOND" : game.Capturing ? "BUSTED"
                 : game.FailureReason == "MISSED RELAY LANDING" ? "MISSED LANDING" : "OFF THE ROAD";
