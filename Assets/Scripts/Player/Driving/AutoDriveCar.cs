@@ -34,8 +34,8 @@ public sealed class AutoDriveCar : MonoBehaviour
     [Tooltip("Outward push in bends, in m/s per g. 0 = off.")]
     [SerializeField, Min(0f)] private float centrifugalDrift = 3f;
     [Tooltip("Body lean in degrees per g.")]
-    [SerializeField, Min(0f)] private float rollPerG = 6f;
-    [SerializeField, Range(0f, 25f)] private float maxBodyRoll = 9f;
+    [SerializeField, Min(0f)] private float rollPerG = 3f;
+    [SerializeField, Range(0f, 25f)] private float maxBodyRoll = 4f;
 
     [Header("Skid")]
     [Tooltip("Seconds of full steering before skidding starts.")]
@@ -51,11 +51,9 @@ public sealed class AutoDriveCar : MonoBehaviour
 
     [Header("Drift Boost")]
     [Tooltip("Nose swing into the turn at full drift, in degrees.")]
-    [SerializeField, Range(0f, 45f)] private float driftBodyAngle = 24f;
+    [SerializeField, Range(0f, 45f)] private float driftBodyAngle = 12f;
     [Tooltip("Body lean into the turn at full drift, in degrees.")]
-    [SerializeField, Range(0f, 15f)] private float driftLean = 5f;
-    [Tooltip("Upward hop speed when a drift starts, in m/s. 0 = no hop.")]
-    [SerializeField, Min(0f)] private float driftHopSpeed = 3.2f;
+    [SerializeField, Range(0f, 15f)] private float driftLean = 1.5f;
     [Tooltip("Seconds of full drift needed for a boost on release.")]
     [SerializeField, Min(0.1f)] private float turboChargeTime = 0.6f;
     [Tooltip("Boost duration in seconds.")]
@@ -109,7 +107,6 @@ public sealed class AutoDriveCar : MonoBehaviour
     private float driftCharge;
     private float roll, rollVelocity;
     private float bounce, bounceVelocity;
-    private float hop, hopVelocity;
     private float yawAngle, yawVelocity;
     private float pitch, pitchVelocity;
     private bool hasGroundSample;
@@ -220,7 +217,6 @@ public sealed class AutoDriveCar : MonoBehaviour
         IsAirborne = false;
         hasGroundSample = false;
         steerWheel = 0f;
-        hop = hopVelocity = 0f;
         driftCharge = 0f;
         wasDrifting = false;
         DriftBoost = 0f;
@@ -322,7 +318,6 @@ public sealed class AutoDriveCar : MonoBehaviour
     private void UpdateDrift(bool holding, float deltaTime)
     {
         bool drifting = Skid > 0.15f;
-        if (drifting && !wasDrifting && !IsAirborne) hopVelocity = driftHopSpeed;
         if (drifting && holding && Skid > 0.9f) driftCharge += deltaTime;
         else if (!holding || !drifting)
         {
@@ -337,7 +332,6 @@ public sealed class AutoDriveCar : MonoBehaviour
     {
         DriftBoost = 1f;
         pitchVelocity -= turboKick;
-        hopVelocity = Mathf.Max(hopVelocity, driftHopSpeed * 0.6f);
         DriftBoosted?.Invoke(turboDuration);
     }
 
@@ -462,15 +456,6 @@ public sealed class AutoDriveCar : MonoBehaviour
         float yawTarget = Mathf.Clamp(travelAngle + slipLead, -maxSteerAngle, maxSteerAngle)
             + holdSide * Skid * driftBodyAngle;
 
-        hopVelocity -= 22f * step;
-        hop += hopVelocity * step;
-        if (hop <= 0f)
-        {
-            if (hopVelocity < -1.5f) bounceVelocity -= Mathf.Min(-hopVelocity * 0.03f, maxSuspensionTravel);
-            hop = 0f;
-            hopVelocity = 0f;
-        }
-
         yawVelocity += (YawStiffness * (yawTarget - yawAngle) - YawDamping * yawVelocity) * step;
         yawAngle += yawVelocity * step;
     }
@@ -509,6 +494,6 @@ public sealed class AutoDriveCar : MonoBehaviour
 
         if (visual == null) return;
         visual.localRotation = lean;
-        visual.localPosition = visualBasePosition + Vector3.up * (bounce + RoadVibration() + hop);
+        visual.localPosition = visualBasePosition + Vector3.up * (bounce + RoadVibration());
     }
 }

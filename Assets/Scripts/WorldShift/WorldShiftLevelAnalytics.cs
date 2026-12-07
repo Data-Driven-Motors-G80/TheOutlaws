@@ -71,7 +71,6 @@ namespace Outlaws.WorldShift
 
         public static void MenuShown() => Event("wl_menu", "highest_beaten", WorldShiftLevels.HighestBeaten, "unlock_all", WorldShiftLevels.UnlockAll);
         public static void LevelPicked(int picked, bool unlocked) => Event("wl_level_pick", "picked", picked, "unlocked", unlocked);
-        public static void UnlockAllToggled(bool on) => Event("wl_unlock_all", "on", on);
 
         public static void BeginAttempt(int levelIndex, int sectionCount, Func<float> getDistance, Func<float> getDuration, Func<ShiftWorld> getWorld)
         {

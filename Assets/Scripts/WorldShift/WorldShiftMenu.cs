@@ -7,13 +7,12 @@ using UnityEngine.UI;
 
 namespace Outlaws.WorldShift
 {
-    // Home is the level select. Level 0 is training; each level unlocks the next.
+    // Home is the level select. Every level is available from the start.
     public sealed partial class WorldShiftMenu : MonoBehaviour
     {
         private static readonly Color Ink = new Color(.025f, .045f, .07f, .98f);
         private static readonly Color Accent = WorldShiftUiStyle.Accent;
         private static readonly Color Cream = WorldShiftUiStyle.Cream;
-        private static readonly Color Gold = WorldShiftUiStyle.Gold;
         private RectTransform levels;
 
         private void Awake()
@@ -32,14 +31,6 @@ namespace Outlaws.WorldShift
         private void Update()
         {
             UpdateMenuLayout();
-            if (WorldShiftSceneLoading.Active) return;
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && keyboard.uKey.wasPressedThisFrame && keyboard.shiftKey.isPressed)
-            {
-                WorldShiftLevels.UnlockAll = !WorldShiftLevels.UnlockAll;
-                WorldShiftLevelAnalytics.UnlockAllToggled(WorldShiftLevels.UnlockAll);
-                BuildLevels();
-            }
         }
 
         private void BuildLevels()

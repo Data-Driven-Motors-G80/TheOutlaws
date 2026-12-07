@@ -17,10 +17,10 @@ A low-fidelity Unity driving playtest built around switching between Day and Nig
 - Ocean adds an optional police helicopter: collect Day ammunition to auto-fire; Night freezes attack preparation. Hits weaken the helicopter and 6 bring it down. Missing ammo never fails the level.
 - Training teaches each rule with green highway signs before the real levels.
 - One hit and the police catch you (BUSTED); you restart at the last checkpoint.
-- Beating a level plays a short getaway scene, then unlocks the next destination.
+- Beating a level marks it complete and plays a short getaway scene; every destination remains available.
 - Every section ends with a big ramp: launch in one world, switch in the air, land in the other. After a successful landing, the recovery deck exists in both worlds and Space responds immediately. Successful landings provide saved checkpoints.
 
-**Team testing:** press **Shift+U** on the home screen (or use **The Outlaws > Levels > Unlock All Levels (testing)** in the Editor) to open every level. An open-lock icon in the corner shows it is on. **Reset Level Progress** clears saved progress.
+Every level is available from the start. Completed levels are marked on the menu and saved locally. In the Unity Editor, **The Outlaws > Levels > Reset Level Progress** clears the saved completion marks.
 
 ## Controls
 
