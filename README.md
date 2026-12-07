@@ -2,6 +2,8 @@
 
 A low-fidelity Unity driving playtest built around switching between Day and Night.
 
+**[Play in your browser](https://data-driven-motors-g80.github.io/TheOutlaws/)** (WebGL build of the beta milestone; the latest levels are in the source).
+
 ## Run locally
 
 1. Install Unity **6000.3.23f1** through Unity Hub and add this repository as a project.
