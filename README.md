@@ -40,6 +40,18 @@ All layouts live in `Assets/Scripts/WorldShift/WorldShiftLevelCourse.cs`. Each l
 
 The older endless escape (cash, garage, fuel, shooting, forks) is still in the code but is no longer reachable from the menu; its rules are [archived](Docs/Archive/LEGACY_ENDLESS_ESCAPE.md).
 
+## Team contributions
+
+Each teammate can add their own entry here.
+
+**Khalid Ali**: gameplay systems, analytics, Training tutorial and the Mountain level
+
+- **Early chase prototype (October):** built the combined chase game, including pursuing police cars, ammo and mystery-box pickups, a backpack HUD, fuel and difficulty tuning for the endless run.
+- **Analytics:** wrote the Google Apps Script receiver and the Sheets reports that turn playtest runs into metric tabs, plus the chart scripts and the Beta level dashboard with ramp outcome tracking. See [Docs/ANALYTICS.md](Docs/ANALYTICS.md) and `Docs/analytics/`.
+- **Training and playtest fixes (November):** the hands-on tutorial, including the freeze demonstration, clearer tutorial signs, obstacle colors and checkpoint visuals, and changes driven by playtest feedback.
+- **Mountain level (Level 2):** polish and content including goats, eagles over the jumps, guardrail gaps, scenery and music, then the police-drone squadron with its two endings, alpine drone art and extra cruiser details.
+- **Tests:** added and maintained EditMode tests under `Assets/Tests/Editor/`.
+
 ## Development documentation
 
 - [Documentation index](Docs/README.md)
